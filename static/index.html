@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Analyzer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232e6fdb'/><path d='M6 22l7-8 5 5 8-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M5 23l8-9 5 5 9-11" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Portfolio Analyzer</div>
+  <nav id="nav">
+    <a href="#portfolio">Portfolio</a><a href="#analytics">Analytics</a><a href="#benchmark">Benchmark</a><a href="#global">Global</a>
+  </nav>
+  <div class="tools">
+    <select id="ccy" title="Currency symbol"><option>₹</option><option>$</option><option>€</option><option>£</option></select>
+    <button id="theme" class="icon" title="Toggle theme">◐</button>
+  </div>
+</header>
+<main id="view"></main>
+<div id="toast"></div>
+<script src="/static/charts.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
