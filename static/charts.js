@@ -65,13 +65,13 @@ const C = (() => {
     });
   }
 
-  const PAL = ['#2e6fdb', '#0e9f6e', '#f59e0b', '#e02f44', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#64748b'];
+  const PAL = ['#ff9900', '#00b3ff', '#3ddc84', '#ff3b30', '#c77dff', '#ffd60a', '#00e5cc', '#ff6fb5', '#a3e635', '#8a8a8a'];
   function donut(box, o) {
     const H = o.h || 280;
     mount(box, H, (svg, W, H, tip) => {
       const R = Math.min(W, H) / 2 - 8, r = R * .62, cx = W / 2, cy = H / 2, tot = o.values.reduce((a, b) => a + b, 0);
       let a0 = -Math.PI / 2;
-      const center = el('text', { x: cx, y: cy - 2, 'text-anchor': 'middle', fill: css('--ink'), 'font-size': 18, 'font-weight': 650 }, svg);
+      const center = el('text', { x: cx, y: cy - 2, 'text-anchor': 'middle', fill: css('--ink'), 'font-size': 18, 'font-weight': 700 }, svg);
       const sub = el('text', { x: cx, y: cy + 16, 'text-anchor': 'middle', class: 'ax' }, svg);
       const reset = () => { center.textContent = o.center; sub.textContent = o.centerSub || ''; }; reset();
       o.values.forEach((v, i) => {

@@ -148,11 +148,11 @@ async function analytics() {
       ${d.notes.map(n => `<div class="note">ⓘ ${esc(n)}</div>`).join('')}</div>
     </div>`;
     $('#bm').onchange = e => { S.bm = e.target.value; store.set('bm', S.bm); analytics(); };
-    C.line($('#c1'), { x: d.dates, h: 280, series: [{ name: 'Portfolio', color: C.PAL[0], data: d.portfolio, width: 2.2 }, { name: 'Benchmark', color: '#8b96a5', data: d.bm, dash: '5 4' }], tipfmt: money });
-    C.line($('#c2'), { x: d.dates, h: 240, zero: true, series: [{ name: 'Drawdown %', color: '#e02f44', data: d.drawdown.values, area: true }], fmt: v => v + '%', tipfmt: v => C.nf(v) + '%' });
+    C.line($('#c1'), { x: d.dates, h: 280, series: [{ name: 'Portfolio', color: C.PAL[0], data: d.portfolio, width: 2.2 }, { name: 'Benchmark', color: '#9a9a9a', data: d.bm, dash: '5 4' }], tipfmt: money });
+    C.line($('#c2'), { x: d.dates, h: 240, zero: true, series: [{ name: 'Drawdown %', color: '#ff3b30', data: d.drawdown.values, area: true }], fmt: v => v + '%', tipfmt: v => C.nf(v) + '%' });
     C.donut($('#c3'), { labels: d.composition.labels, values: d.composition.values, center: d.composition.labels.length + ' assets', centerSub: 'hover a slice', h: 240 });
-    const br = bt.returns.map((r, i) => r < bt.var[i] ? i : -1).filter(i => i >= 0).map(i => ({ i, y: bt.returns[i], color: '#e02f44' }));
-    C.line($('#c4'), { x: bt.dates, h: 260, zero: true, marks: br, series: [{ name: 'P&L', color: C.PAL[0], data: bt.returns, width: 1.4 }, { name: 'VaR', color: '#8b96a5', data: bt.var, dash: '4 3' }, { name: '−VaR', color: '#8b96a5', data: bt.var.map(v => -v), dash: '4 3' }] });
+    const br = bt.returns.map((r, i) => r < bt.var[i] ? i : -1).filter(i => i >= 0).map(i => ({ i, y: bt.returns[i], color: '#ff3b30' }));
+    C.line($('#c4'), { x: bt.dates, h: 260, zero: true, marks: br, series: [{ name: 'P&L', color: C.PAL[0], data: bt.returns, width: 1.4 }, { name: 'VaR', color: '#9a9a9a', data: bt.var, dash: '4 3' }, { name: '−VaR', color: '#9a9a9a', data: bt.var.map(v => -v), dash: '4 3' }] });
   } catch (e) { view.innerHTML = empty('Could not build analytics', esc(e.message)); }
 }
 
@@ -169,16 +169,16 @@ async function benchmark() {
       ${kpi('From peak', C.nf(d.from_peak, 1) + '%', 'max ' + C.nf(d.max_dd, 1) + '%', 'down')}
       ${kpi('Trend', d.price.at(-1) > d.ma60.at(-1) ? 'Above MA60' : 'Below MA60', 'MA20 ' + (d.ma20.at(-1) > d.ma60.at(-1) ? '>' : '<') + ' MA60', d.price.at(-1) > d.ma60.at(-1) ? 'up' : 'down')}
     </div><div class="grid g2">
-      <div class="card span2"><h2>Price &amp; moving averages</h2><div class="leg"><span style="color:${C.PAL[0]}">● Price</span><span style="color:#f59e0b">● MA 20</span><span style="color:#0e9f6e">● MA 60</span></div><div id="b1"></div></div>
-      <div class="card"><h2>Momentum (annualised %)</h2><div class="leg"><span style="color:#e02f44">● 3M</span><span style="color:#0e9f6e">● 1M</span></div><div id="b2"></div></div>
+      <div class="card span2"><h2>Price &amp; moving averages</h2><div class="leg"><span style="color:${C.PAL[0]}">● Price</span><span style="color:#00b3ff">● MA 20</span><span style="color:#3ddc84">● MA 60</span></div><div id="b1"></div></div>
+      <div class="card"><h2>Momentum (annualised %)</h2><div class="leg"><span style="color:#ff3b30">● 3M</span><span style="color:#3ddc84">● 1M</span></div><div id="b2"></div></div>
       <div class="card"><h2>1-year return vs ±1σ band</h2><div id="b3"></div></div>
       <div class="card span2"><h2>Drawdown</h2><div id="b4"></div></div></div>`;
     $('#bm').onchange = e => { S.bm = e.target.value; store.set('bm', S.bm); benchmark(); };
     $('#rf').onclick = () => benchmark();
-    C.line($('#b1'), { x: d.dates, h: 280, series: [{ name: 'Price', color: C.PAL[0], data: d.price, width: 2 }, { name: 'MA 20', color: '#f59e0b', data: d.ma20 }, { name: 'MA 60', color: '#0e9f6e', data: d.ma60 }] });
-    C.line($('#b2'), { x: d.dates, h: 240, zero: true, series: [{ name: '3M', color: '#e02f44', data: d.mom3 }, { name: '1M', color: '#0e9f6e', data: d.mom1 }], fmt: v => v + '%' });
-    C.line($('#b3'), { x: d.dates, h: 240, zero: true, bands: [{ y0: d.ret_mean - d.ret_std, y1: d.ret_mean + d.ret_std }], series: [{ name: '1Y return %', color: C.PAL[0], data: d.ret250 }, { name: 'Mean', color: '#8b96a5', data: d.dates.map(() => d.ret_mean), dash: '4 3' }], fmt: v => v + '%' });
-    C.line($('#b4'), { x: d.dates, h: 200, zero: true, series: [{ name: 'Drawdown %', color: '#e02f44', data: d.drawdown, area: true }], fmt: v => v + '%' });
+    C.line($('#b1'), { x: d.dates, h: 280, series: [{ name: 'Price', color: C.PAL[0], data: d.price, width: 2 }, { name: 'MA 20', color: '#00b3ff', data: d.ma20 }, { name: 'MA 60', color: '#3ddc84', data: d.ma60 }] });
+    C.line($('#b2'), { x: d.dates, h: 240, zero: true, series: [{ name: '3M', color: '#ff3b30', data: d.mom3 }, { name: '1M', color: '#3ddc84', data: d.mom1 }], fmt: v => v + '%' });
+    C.line($('#b3'), { x: d.dates, h: 240, zero: true, bands: [{ y0: d.ret_mean - d.ret_std, y1: d.ret_mean + d.ret_std }], series: [{ name: '1Y return %', color: C.PAL[0], data: d.ret250 }, { name: 'Mean', color: '#9a9a9a', data: d.dates.map(() => d.ret_mean), dash: '4 3' }], fmt: v => v + '%' });
+    C.line($('#b4'), { x: d.dates, h: 200, zero: true, series: [{ name: 'Drawdown %', color: '#ff3b30', data: d.drawdown, area: true }], fmt: v => v + '%' });
   } catch (e) { view.innerHTML = empty('Could not load benchmark', esc(e.message)); }
 }
 
@@ -191,16 +191,16 @@ async function globalView() {
     view.innerHTML = `<div class="bar"><div class="grow"><h1>Global markets</h1><p class="sub" style="margin:0">Macro backdrop, last ~4 years</p></div><button id="rf">Refresh</button></div>
     <div class="grid g2">
       ${d.term_spread ? '<div class="card"><h2>10Y − 3M term spread (pp)</h2><div id="g0"></div></div>' : ''}
-      ${s['US 10Y'] && s['US 3m'] ? '<div class="card"><h2>US 10Y &amp; 3M yields (%)</h2><div class="leg"><span style="color:#16a085">● 10Y</span><span style="color:#7f8c8d">● 3M</span></div><div id="g1"></div></div>' : ''}
+      ${s['US 10Y'] && s['US 3m'] ? '<div class="card"><h2>US 10Y &amp; 3M yields (%)</h2><div class="leg"><span style="color:#00e5cc">● 10Y</span><span style="color:#9a9a9a">● 3M</span></div><div id="g1"></div></div>' : ''}
       ${one('g2', 'S&amp;P 500', 'S&P 500')}${one('g3', 'Dollar index', 'Dollar')}${one('g4', 'Commodity index', 'Commodities')}${one('g5', 'Gold', 'Gold')}
       <div class="card"><h2>Momentum <span class="mute">(○ now, ✕ 10 days ago)</span></h2><div id="g6"></div></div>
       <div class="card"><h2>Risk / return <span class="mute">(60d, annualised)</span></h2><div id="g7"></div></div></div>
       ${Object.keys(d.errors).length ? `<p class="note">Unavailable: ${esc(Object.keys(d.errors).join(', '))}</p>` : ''}`;
     $('#rf').onclick = () => globalView();
     const L = (id, ser, h = 220, o = {}) => C.line($(id), { x: ser.dates, h, series: [{ name: o.name || '', color: o.color || C.PAL[0], data: ser.values, area: !!o.area }], ...o });
-    if (d.term_spread) L('#g0', d.term_spread, 220, { zero: true, name: 'Spread', color: '#8b5cf6' });
-    if ($('#g1')) { const a = s['US 10Y'], b = s['US 3m'], m = new Map(b.dates.map((x, i) => [x, b.values[i]])); C.line($('#g1'), { x: a.dates, h: 220, series: [{ name: '10Y', color: '#16a085', data: a.values }, { name: '3M', color: '#7f8c8d', data: a.dates.map(x => m.get(x) ?? null) }] }); }
-    [['#g2', 'S&P 500', '#2e6fdb'], ['#g3', 'Dollar', '#8e44ad'], ['#g4', 'Commodities', '#a0522d'], ['#g5', 'Gold', '#d4a017']].forEach(([id, k, c]) => s[k] && L(id, s[k], 220, { name: k, color: c }));
+    if (d.term_spread) L('#g0', d.term_spread, 220, { zero: true, name: 'Spread', color: '#c77dff' });
+    if ($('#g1')) { const a = s['US 10Y'], b = s['US 3m'], m = new Map(b.dates.map((x, i) => [x, b.values[i]])); C.line($('#g1'), { x: a.dates, h: 220, series: [{ name: '10Y', color: '#00e5cc', data: a.values }, { name: '3M', color: '#9a9a9a', data: a.dates.map(x => m.get(x) ?? null) }] }); }
+    [['#g2', 'S&P 500', '#4aa3ff'], ['#g3', 'Dollar', '#c77dff'], ['#g4', 'Commodities', '#c8794a'], ['#g5', 'Gold', '#ffd60a']].forEach(([id, k, c]) => s[k] && L(id, s[k], 220, { name: k, color: c }));
     const pts = (a, b) => d.compare.filter(p => p[a]).map(p => ({ name: p.name, color: p.color, x: p[a][0], y: p[a][1], px: p[b]?.[0], py: p[b]?.[1] }));
     C.scatter($('#g6'), { points: pts('mom', 'mom_past'), xl: '3M momentum (scaled)', yl: '1M momentum (scaled)', h: 340 });
     C.scatter($('#g7'), { points: pts('risk', 'risk_past'), xl: 'Volatility %', yl: 'Return %', h: 340 });
@@ -216,7 +216,9 @@ function route() {
 }
 addEventListener('hashchange', route);
 const setTheme = t => { document.documentElement.dataset.theme = t; store.set('theme', t); };
-setTheme(store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+setTheme(store.get('theme', 'dark'));
 $('#theme').onclick = () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); route(); };
 $('#ccy').value = S.ccy; $('#ccy').onchange = e => { S.ccy = e.target.value; store.set('ccy', S.ccy); route(); };
 route();
+
+const tick=()=>{$('#clk').textContent=new Date().toLocaleString('en-GB',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).toUpperCase()};tick();setInterval(tick,1000);

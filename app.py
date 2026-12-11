@@ -25,10 +25,10 @@ _pool = ThreadPoolExecutor(max_workers=8)
 
 DEFAULT_BM = "^NSEI"
 MACROS = {  # name -> (ticker, colour)
-    "Gold": ("GC=F", "#d4a017"), "Commodities": ("GD=F", "#a0522d"),
-    "Dollar": ("DX-Y.NYB", "#8e44ad"), "US 10Y": ("^TNX", "#16a085"),
-    "US 3m": ("^IRX", "#7f8c8d"), "S&P 500": ("^GSPC", "#2e6fdb"),
-    "Nifty 50": ("^NSEI", "#27ae60"),
+    "Gold": ("GC=F", "#ffd60a"), "Commodities": ("GD=F", "#c8794a"),
+    "Dollar": ("DX-Y.NYB", "#c77dff"), "US 10Y": ("^TNX", "#00e5cc"),
+    "US 3m": ("^IRX", "#9a9a9a"), "S&P 500": ("^GSPC", "#4aa3ff"),
+    "Nifty 50": ("^NSEI", "#3ddc84"),
 }
 
 

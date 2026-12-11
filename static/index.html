@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio Analyzer</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232e6fdb'/><path d='M6 22l7-8 5 5 8-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23000'/><path d='M6 22l7-8 5 5 8-10' stroke='%23ff9900' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M5 23l8-9 5 5 9-11" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Portfolio Analyzer</div>
   <nav id="nav">
-    <a href="#portfolio">Portfolio</a><a href="#analytics">Analytics</a><a href="#benchmark">Benchmark</a><a href="#global">Global</a>
+    <a href="#portfolio"><b>1</b>Portfolio</a><a href="#analytics"><b>2</b>Analytics</a><a href="#benchmark"><b>3</b>Benchmark</a><a href="#global"><b>4</b>Global</a>
   </nav>
-  <div class="tools">
+  <div class="tools"><span id="clk" class="mute"></span>
     <select id="ccy" title="Currency symbol"><option>₹</option><option>$</option><option>€</option><option>£</option></select>
     <button id="theme" class="icon" title="Toggle theme">◐</button>
   </div>
