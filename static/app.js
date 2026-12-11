@@ -5,7 +5,7 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
-const S = { holdings: store.get('holdings', []), ccy: store.get('ccy', '₹'), bm: store.get('bm', '^NSEI'), quotes: {}, sort: ['value', -1] };
+const S = { holdings: store.get('holdings', []), ccy: store.get('ccy', '₹'), bm: store.get('bm', '^NSEI'), quotes: {}, sort: ['value', -1], per: store.get('per', 'd1') };
 const BMS = { '^NSEI': 'Nifty 50', '^BSESN': 'Sensex', '^GSPC': 'S&P 500', '^IXIC': 'Nasdaq', '^FTSE': 'FTSE 100', '^N225': 'Nikkei 225' };
 const save = () => store.set('holdings', S.holdings);
 const money = v => v == null ? '–' : S.ccy + C.nf(v, 2);
@@ -29,10 +29,20 @@ async function refreshQuotes(force) {
   for (const t in errors) toast(`${t}: ${errors[t]}`);
   S.holdings.forEach(h => { if (quotes[h.ticker] && (!h.name || h.name === h.ticker)) h.name = quotes[h.ticker].name; }); save();
 }
+async function loadSectors() {
+  const need = S.holdings.filter(h => !h.sector).map(h => h.ticker);
+  if (!need.length) return;
+  try {
+    const r = await api('/api/sectors', { tickers: need });
+    S.holdings.forEach(h => { if (r[h.ticker] && !h.sector) { h.sector = r[h.ticker].sector; h.industry = r[h.ticker].industry; } });
+    save();
+  } catch { }
+}
+const PER = { d1: '1D', w1: '1W', m1: '1M', m3: '3M', y1: '1Y' };
 const rows = () => S.holdings.map(h => {
   const q = S.quotes[h.ticker] || {}, value = q.price != null ? q.price * h.qty : null;
   const prevD = value != null ? value / (1 + q.d1) : null, prevY = value != null ? value / (1 + q.y1) : null;
-  return { ...h, price: q.price, d1: q.d1, y1: q.y1, value, dchg: value != null ? value - prevD : null, ychg: value != null ? value - prevY : null };
+  return { ...h, price: q.price, d1: q.d1, w1: q.w1, m1: q.m1, m3: q.m3, y1: q.y1, value, dchg: value != null ? value - prevD : null, ychg: value != null ? value - prevY : null };
 });
 
 async function portfolio() {
@@ -78,7 +88,7 @@ async function portfolio() {
     const b = $('#body');
     if (!S.holdings.length) { b.innerHTML = empty('No holdings yet', 'Search for a stock above, import a CSV/JSON file, or <a href="#" id="demo">load a sample portfolio</a>.'); const d = $('#demo'); if (d) d.onclick = e => { e.preventDefault(); S.holdings = [['RELIANCE.NS', 20], ['HDFCBANK.NS', 40], ['INFY.NS', 30], ['ITC.NS', 100], ['TCS.NS', 10]].map(([ticker, qty]) => ({ ticker, qty, name: ticker })); save(); draw(true); }; return; }
     b.innerHTML = '<div class="card"><div class="skel"></div></div>';
-    try { await refreshQuotes(force); } catch (e) { toast(e.message); }
+    try { await Promise.all([refreshQuotes(force), loadSectors()]); } catch (e) { toast(e.message); }
     const R = rows(), tv = R.reduce((a, r) => a + (r.value || 0), 0), td = R.reduce((a, r) => a + (r.dchg || 0), 0), ty = R.reduce((a, r) => a + (r.ychg || 0), 0);
     const [k, dir] = S.sort; R.sort((a, b) => ((a[k] ?? -Infinity) > (b[k] ?? -Infinity) ? 1 : -1) * dir);
     const th = (k, l) => `<th data-k="${k}">${l}${S.sort[0] === k ? (S.sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`;
@@ -94,7 +104,11 @@ async function portfolio() {
         <td>${C.nf(r.qty, r.qty % 1 ? 2 : 0)}</td><td>${r.price == null ? '–' : C.nf(r.price)}</td><td>${money(r.value)}</td>
         <td class="${cls(r.d1)}">${pc(r.d1 * 100)}</td><td class="${cls(r.y1)}">${pc(r.y1 * 100, 1)}</td>
         <td><button class="sm" data-a="-" data-t="${esc(r.ticker)}">−</button> <button class="sm" data-a="+" data-t="${esc(r.ticker)}">+</button> <button class="sm danger" data-a="x" data-t="${esc(r.ticker)}">✕</button></td></tr>`).join('')}
-      </tbody></table></div></div>`;
+      </tbody></table></div></div>
+      <div class="card" style="margin-top:10px"><div class="bar" style="margin:0 0 8px"><h2 style="flex:1;margin:0">P&amp;L drivers by sector</h2>
+        <span class="seg">${Object.entries(PER).map(([k, v]) => `<button data-p="${k}" class="${S.per === k ? 'on' : ''}">${v}</button>`).join('')}</span></div>
+        <div id="drv"></div></div>`;
+    drivers(R);
     C.donut($('#dn'), { labels: R.map(r => r.name), values: R.map(r => r.value || 0), center: S.ccy + C.compact(tv), centerSub: 'Total', h: 260 });
     b.querySelectorAll('th[data-k]').forEach(t => t.onclick = () => { S.sort = [t.dataset.k, S.sort[0] === t.dataset.k ? -S.sort[1] : -1]; draw(); });
     b.querySelectorAll('button[data-a]').forEach(btn => btn.onclick = () => {
@@ -116,10 +130,31 @@ function importFile(f, text) {
   try {
     const raw = f.name.toLowerCase().endsWith('.json') ? JSON.parse(text) : parseCSV(text);
     const arr = Array.isArray(raw) ? raw : raw.portfolio || [];
-    const out = arr.map(r => { const g = k => r[k] ?? r[k.toLowerCase()] ?? r[k[0].toUpperCase() + k.slice(1)]; return { ticker: String(g('ticker') || '').toUpperCase(), qty: parseFloat(g('qty') ?? g('quantity')), name: g('name') || String(g('ticker')).toUpperCase() }; }).filter(h => h.ticker && h.qty > 0);
+    const out = arr.map(r => { const g = k => r[k] ?? r[k.toLowerCase()] ?? r[k[0].toUpperCase() + k.slice(1)]; return { ticker: String(g('ticker') || '').toUpperCase(), qty: parseFloat(g('qty') ?? g('quantity')), name: g('name') || String(g('ticker')).toUpperCase(), sector: g('sector') || undefined }; }).filter(h => h.ticker && h.qty > 0);
     if (!out.length) throw new Error('needs Ticker and Quantity columns');
     S.holdings = out; save(); toast(`Loaded ${out.length} holdings`); portfolio();
   } catch (e) { toast('Import failed: ' + e.message); }
+}
+
+function drivers(R) {
+  const per = S.per, tv = R.reduce((a, r) => a + (r.value || 0), 0), by = {};
+  R.forEach(r => {
+    if (r.value == null || r[per] == null) return;
+    const pnl = r.value - r.value / (1 + r[per]), sec = r.sector || 'Other', g = by[sec] ||= { pnl: 0, val: 0, items: [] };
+    g.pnl += pnl; g.val += r.value; g.items.push({ name: r.name, ticker: r.ticker, pnl, ret: r[per] });
+  });
+  const secs = Object.entries(by).sort((a, b) => b[1].pnl - a[1].pnl), net = secs.reduce((a, [, g]) => a + g.pnl, 0);
+  const base = tv - net, fmtv = v => (v >= 0 ? '+' : '−') + S.ccy + C.nf(Math.abs(v), 0);
+  const all = secs.flatMap(([sec, g]) => g.items.map(i => ({ ...i, sec }))).sort((a, b) => b.pnl - a.pnl);
+  const top = [...all.slice(0, 3), ...all.slice(-3)].filter((x, i, a) => a.findIndex(y => y.ticker === x.ticker) === i);
+  $('#drv').innerHTML = `<div class="grid" style="grid-template-columns:minmax(260px,3fr) minmax(220px,2fr)">
+    <div><div class="mute" style="margin-bottom:6px">Net ${PER[per]} P&amp;L <b class="${cls(net)}">${fmtv(net)}</b> (${pc(net / base * 100)} of portfolio) · sorted by contribution</div><div id="sb"></div></div>
+    <div class="tw"><table><thead><tr><th>Top movers</th><th>Sector</th><th>P&amp;L</th><th>${PER[per]}</th></tr></thead><tbody>
+    ${top.map(x => `<tr><td><b>${esc(x.name.slice(0, 22))}</b></td><td class="mute">${esc(x.sec)}</td><td class="${cls(x.pnl)}">${fmtv(x.pnl)}</td><td class="${cls(x.ret)}">${pc(x.ret * 100)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  C.bars($('#sb'), { fmt: fmtv, lw: 150, rows: secs.map(([sec, g]) => ({ label: sec, value: g.pnl,
+    sub: `<b>${esc(sec)}</b> · ${C.nf(g.val / tv * 100, 1)}% of portfolio · ${pc(g.pnl / (g.val - g.pnl) * 100)}<br>` + g.items.sort((a, b) => b.pnl - a.pnl).map(i => `${esc(i.name.slice(0, 20))}: ${fmtv(i.pnl)}`).join('<br>') })) });
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.per = b.dataset.p; store.set('per', S.per); document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); drivers(R); });
 }
 
 // ------------------------------------------------------------- Analytics

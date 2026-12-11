@@ -113,5 +113,22 @@ const C = (() => {
       });
     });
   }
-  return { line, donut, scatter, PAL, nf, compact };
+  // Diverging horizontal bars: rows[{label,value,sub}] ; positive right (up), negative left (down)
+  function bars(box, o) {
+    const rh = 30, H = o.rows.length * rh + 8, lw = o.lw || 130, vw = 92;
+    mount(box, H, (svg, W, H, tip) => {
+      const max = Math.max(...o.rows.map(r => Math.abs(r.value)), 1e-9), mid = lw + (W - lw - vw) / 2, half = (W - lw - vw) / 2 - 4;
+      el('line', { x1: mid, x2: mid, y1: 0, y2: H, stroke: css('--mute') }, svg);
+      o.rows.forEach((r, i) => {
+        const y = i * rh + 4, w = Math.abs(r.value) / max * half, col = r.value >= 0 ? css('--up') : css('--down');
+        el('text', { x: 0, y: y + 17, fill: css('--ink'), 'font-size': 12 }, svg).textContent = r.label.length > 18 ? r.label.slice(0, 17) + '…' : r.label;
+        el('rect', { x: r.value >= 0 ? mid : mid - w, y: y + 4, width: Math.max(w, 1), height: rh - 12, fill: col, opacity: .9 }, svg);
+        el('text', { x: W, y: y + 17, 'text-anchor': 'end', fill: col, 'font-size': 12, 'font-weight': 700 }, svg).textContent = o.fmt(r.value);
+        const hit = el('rect', { x: 0, y, width: W, height: rh, fill: 'transparent' }, svg);
+        hit.addEventListener('mousemove', () => { tip.innerHTML = r.sub || ''; tip.style.opacity = r.sub ? 1 : 0; tip.style.left = Math.min(W - 80, Math.max(80, mid)) + 'px'; tip.style.top = y + 'px'; });
+        hit.addEventListener('mouseleave', () => tip.style.opacity = 0);
+      });
+    });
+  }
+  return { line, donut, scatter, bars, PAL, nf, compact };
 })();

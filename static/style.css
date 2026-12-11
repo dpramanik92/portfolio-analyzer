@@ -57,3 +57,5 @@ th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}
 .note{color:var(--mute);font-size:11px;margin-top:8px}
 .ax{fill:var(--mute);font-size:10.5px;font-family:inherit}
 svg text{font-family:inherit}
+.seg{display:inline-flex}.seg button{border-right-width:0}.seg button:last-child{border-right-width:1px}.seg button.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.card .bar h2{margin:0}

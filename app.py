@@ -152,9 +152,36 @@ def quotes():
     out = {}
     for t, s in data.items():
         c = s["close"]
-        out[t] = {"price": c[-1], "d1": c[-1] / c[-2] - 1, "y1": c[-1] / c[0] - 1,
+        r = lambda n: c[-1] / c[-1 - n] - 1 if len(c) > n else None
+        out[t] = {"price": c[-1], "d1": r(1), "w1": r(5), "m1": r(21), "m3": r(63), "y1": c[-1] / c[0] - 1,
                   "name": s["meta"]["name"], "currency": s["meta"]["currency"]}
     return jsonify({"quotes": clean(out), "errors": err})
+
+
+_sectors = {}
+
+
+def _sector(t):
+    if t in _sectors:
+        return _sectors[t]
+    info = {"sector": "Other", "industry": ""}
+    try:
+        r = _get("https://query1.finance.yahoo.com/v1/finance/search?"
+                 + urllib.parse.urlencode({"q": t, "quotesCount": 5, "newsCount": 0}))
+        for x in r.get("quotes", []):
+            if x.get("symbol", "").upper() == t and x.get("sector"):
+                info = {"sector": x["sector"], "industry": x.get("industry", "")}
+                break
+    except Exception:
+        return info  # transient failure: don't cache
+    _sectors[t] = info
+    return info
+
+
+@app.post("/api/sectors")
+def sectors():
+    tickers = [t.upper() for t in (request.get_json(silent=True) or {}).get("tickers", [])][:100]
+    return jsonify(dict(zip(tickers, _pool.map(_sector, tickers))))
 
 
 @app.post("/api/analytics")

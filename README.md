@@ -4,6 +4,7 @@ A lightweight portfolio analytics and macro dashboard. Dependencies: **Flask + n
 
 ## Features
 - **Portfolio** – ticker search/autocomplete, add/edit/remove holdings, live price, 1D / 1Y change, composition donut, CSV/JSON import & export. Stored in your browser (localStorage), nothing server-side.
+- **P&L drivers** – per-sector (and per-stock) contribution to profit/loss over 1D/1W/1M/3M/1Y; no cost basis needed.
 - **Analytics** – portfolio vs benchmark, drawdown, rolling 99% VaR back-test with breaches, Sharpe / vol / beta / information ratio. Selectable benchmark (Nifty 50 default).
 - **Benchmark** – price with MA20/MA60, 1M/3M momentum, 1Y return vs ±1σ band, drawdown.
 - **Global** – term spread, US yields, S&P 500, dollar, commodities, gold, plus momentum and risk/return scatter with 10-day trails.
