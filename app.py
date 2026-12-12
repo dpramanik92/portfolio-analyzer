@@ -130,6 +130,27 @@ def index():
     return send_from_directory("static", "index.html")
 
 
+# The trading app is a separate Flask app (own scheduler and state), shown in a tab.
+TRADING = [  # (strategy, label, port)
+    ("original", "Original", int(os.environ.get("TRADING_PORT_ORIGINAL", 8500))),
+    ("meanrev", "Mean reversion", int(os.environ.get("TRADING_PORT_MEANREV", 8501))),
+]
+
+
+def _trading_up(strategy, port):
+    """True if the trading app for this strategy answers on `port` (read-only probe)."""
+    try:
+        return _get(f"http://127.0.0.1:{port}/api/admin/status").get("strategy") == strategy
+    except Exception:
+        return False
+
+
+@app.get("/api/trading")
+def trading():
+    up = _pool.map(lambda t: _trading_up(t[0], t[2]), TRADING)
+    return jsonify([{"id": s, "label": l, "port": p, "up": u} for (s, l, p), u in zip(TRADING, up)])
+
+
 @app.get("/api/search")
 def search():
     q = request.args.get("q", "").strip()

@@ -5,7 +5,7 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
-const S = { holdings: store.get('holdings', []), ccy: store.get('ccy', '₹'), bm: store.get('bm', '^NSEI'), quotes: {}, sort: ['value', -1], per: store.get('per', 'd1') };
+const S = { holdings: store.get('holdings', []), ccy: store.get('ccy', '₹'), bm: store.get('bm', '^NSEI'), quotes: {}, sort: ['value', -1], per: store.get('per', 'd1'), strat: store.get('strat', 'original') };
 const BMS = { '^NSEI': 'Nifty 50', '^BSESN': 'Sensex', '^GSPC': 'S&P 500', '^IXIC': 'Nasdaq', '^FTSE': 'FTSE 100', '^N225': 'Nikkei 225' };
 const save = () => store.set('holdings', S.holdings);
 const money = v => v == null ? '–' : S.ccy + C.nf(v, 2);
@@ -242,8 +242,25 @@ async function globalView() {
   } catch (e) { view.innerHTML = empty('Could not load global data', esc(e.message)); }
 }
 
+// ------------------------------------------------------------- Trading
+async function trading() {
+  loading(2);
+  try {
+    const apps = await api('/api/trading');
+    if (location.hash !== '#trading') return;
+    const a = apps.find(x => x.id === S.strat) || apps[0], url = `${location.protocol}//${location.hostname}:${a.port}/?skin=terminal&mode=${document.documentElement.dataset.theme}`;
+    view.innerHTML = `<div class="bar"><div class="grow"><h1>Trading</h1></div>
+      <span class="seg">${apps.map(x => `<button data-s="${x.id}" class="${x === a ? 'on' : ''}">${x.up ? '●' : '○'} ${x.label}</button>`).join('')}</span>
+      <button id="rf">Reload</button>${a.up ? `<a href="${esc(url)}" target="_blank" rel="noopener">Open in new window ↗</a>` : ''}</div>
+      ${a.up ? `<iframe class="embed" src="${esc(url)}" title="Trading app: ${a.label}"></iframe>`
+        : empty(`${a.label} strategy is not running`, `Start it from the trading_app folder, then press Reload:<p><code>STRATEGY=${a.id} PORT=${a.port} .venv/bin/python run.py</code></p>Starting it also runs any pending monthly rebalance.`)}`;
+    view.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.strat = b.dataset.s; store.set('strat', S.strat); trading(); });
+    $('#rf').onclick = () => trading();
+  } catch (e) { view.innerHTML = empty('Could not load the trading tab', esc(e.message)); }
+}
+
 // ------------------------------------------------------------- shell
-const routes = { portfolio, analytics, benchmark, global: globalView };
+const routes = { portfolio, analytics, benchmark, global: globalView, trading };
 function route() {
   const r = (location.hash.slice(1) || 'portfolio');
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + r));

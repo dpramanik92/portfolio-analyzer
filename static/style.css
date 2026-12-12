@@ -59,3 +59,5 @@ th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}
 svg text{font-family:inherit}
 .seg{display:inline-flex}.seg button{border-right-width:0}.seg button:last-child{border-right-width:1px}.seg button.on{background:var(--acc);color:#000;border-color:var(--acc)}
 .card .bar h2{margin:0}
+.embed{display:block;width:100%;height:calc(100vh - 115px);min-height:480px;border:1px solid var(--line)}
+.bar a{color:var(--acc)}

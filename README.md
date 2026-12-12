@@ -8,6 +8,7 @@ A lightweight portfolio analytics and macro dashboard. Dependencies: **Flask + n
 - **Analytics** – portfolio vs benchmark, drawdown, rolling 99% VaR back-test with breaches, Sharpe / vol / beta / information ratio. Selectable benchmark (Nifty 50 default).
 - **Benchmark** – price with MA20/MA60, 1M/3M momentum, 1Y return vs ±1σ band, drawdown.
 - **Global** – term spread, US yields, S&P 500, dollar, commodities, gold, plus momentum and risk/return scatter with 10-day trails.
+- **Trading** – embeds the separate momentum trading app (`strategies/trading_app`), one view per strategy. Start it there first (`STRATEGY=original python run.py`, port 8500; `meanrev`, port 8501); note that starting it runs any pending rebalance. Override ports with `TRADING_PORT_ORIGINAL` / `TRADING_PORT_MEANREV`.
 - Light/dark theme, currency symbol switch, responsive.
 
 ## Run
